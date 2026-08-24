@@ -185,3 +185,28 @@ jobs:
           imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_2
           cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_2
           push: always
+  oxid-2_9-build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+    - 
+      name: Checkout
+      id: checkout
+      uses: actions/checkout@v1
+    -
+        name: Login to GitHub Container Registry
+        uses: docker/login-action@v2
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+    - 
+        name: Pre-build Oxid dev container image
+        uses: devcontainers/ci@v0.2
+        with:
+          subFolder: oxid/2.9
+          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_9
+          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_9
+          push: always
