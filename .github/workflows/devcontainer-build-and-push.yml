@@ -10,203 +10,62 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
-  php-build-and-push:
+  build-and-push:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: PHP
+            subFolder: php
+            image: php
+          - name: Shopware
+            subFolder: shopware
+            image: shopware
+          - name: Symfony
+            subFolder: symfony
+            image: symfony
+          - name: Sulu
+            subFolder: sulu
+            image: sulu
+          - name: Oxid 1.10
+            subFolder: oxid/1.10
+            image: oxid-1_10
+          - name: Oxid 2.2
+            subFolder: oxid/2.2
+            image: oxid-2_2
+          - name: Oxid 2.7
+            subFolder: oxid/2.7
+            image: oxid-2_7
+          - name: Oxid 2.9
+            subFolder: oxid/2.9
+            image: oxid-2_9
     steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build PHP dev container image
-        uses: devcontainers/ci@v0.2
+
+      - name: Pre-build ${{ matrix.name }} dev container image
+        uses: devcontainers/ci@v0.3
         with:
-          subFolder: php
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/php
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/php
+          subFolder: ${{ matrix.subFolder }}
+          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/${{ matrix.image }}
+          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/${{ matrix.image }}
           push: always
-  shopware-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Shopware dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: shopware
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/shopware
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/shopware
-          push: always
-  symfony-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Symfony dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: symfony
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/symfony
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/symfony
-          push: always
-  sulu-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Sulu dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: sulu
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/sulu
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/sulu
-          push: always
-  oxid-1_10-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Oxid dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: oxid/1.10
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-1_10
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-1_10
-          push: always
-  oxid-2_7-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Oxid dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: oxid/2.7
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_7
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_7
-          push: always
-  oxid-2_2-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Oxid dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: oxid/2.2
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_2
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_2
-          push: always
-  oxid-2_9-build-and-push:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-    - 
-      name: Checkout
-      id: checkout
-      uses: actions/checkout@v1
-    -
-        name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-    - 
-        name: Pre-build Oxid dev container image
-        uses: devcontainers/ci@v0.2
-        with:
-          subFolder: oxid/2.9
-          imageName: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_9
-          cacheFrom: ${{ env.REGISTRY }}/derroylo/devcontainer-prebuilds/oxid-2_9
-          push: always
+          platform: linux/amd64,linux/arm64
